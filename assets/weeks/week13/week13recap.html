@@ -66,37 +66,6 @@ return dp[N]</pre>
       </div>
     </article>
 
-    <article class="topic-card" aria-labelledby="lcs-title">
-      <h2 class="topic-card__heading" id="lcs-title"><span class="topic-card__number">03</span> Application: Longest Common Subsequence</h2>
-      <div class="topic-card__body">
-        <section>
-          <p class="section-label">Recap</p>
-          <p>A <strong>subsequence</strong> keeps characters in their original order but may skip characters. For strings <code>X</code> and <code>Y</code>, let <code>dp[i][j]</code> be the LCS length of their first <code>i</code> and <code>j</code> characters.</p>
-        </section>
-        <section>
-          <p class="section-label">Visual · One table</p>
-          <pre>X = A B C D       Y = A C B D
-
-      ∅  A  C  B  D
-  ∅   0  0  0  0  0
-  A   0  1  1  1  1
-  B   0  1  1  2  2
-  C   0  1  2  2  2
-  D   0  1  2  2  3
-
-One LCS has length 3: A B D</pre>
-        </section>
-        <section>
-          <p class="section-label">Recurrence</p>
-          <pre>if X[i - 1] == Y[j - 1]:
-    dp[i][j] = dp[i - 1][j - 1] + 1
-else:
-    dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])</pre>
-          <p>Matching characters extend a smaller answer. Otherwise, keep the better result after skipping one final character. The table takes <code>Θ(MN)</code> time and space.</p>
-        </section>
-      </div>
-    </article>
-
     <nav class="recap-footer" aria-label="Page navigation">
       <a class="return-link" href="../../../index.html">← Back to homepage</a>
     </nav>
