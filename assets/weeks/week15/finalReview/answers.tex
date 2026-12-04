@@ -1,0 +1,602 @@
+% Build with pdflatex answers.tex from this directory.
+% Questions and house style come from student.tex.
+\RequirePackage{fancyvrb,graphicx,needspace,tikz}
+\AddToHook{class/article/after}{\RequirePackage{booktabs}}
+
+\begin{SaveVerbatim}{eraseNext}
+void eraseNext(ListNode* prev, ListNode*& current) {
+    ListNode* removed = current;
+    ListNode* successor = removed->next;
+    prev->next = successor;
+    current = successor;
+    delete removed;
+}
+\end{SaveVerbatim}
+
+\begin{SaveVerbatim}{buildTree}
+#include <vector>
+
+using std::vector;
+
+TreeNode* buildTree(vector<int>& a, int lo, int hi) {
+    if (lo > hi) {
+        return nullptr;
+    }
+
+    int mid = lo + (hi - lo) / 2;
+    TreeNode* root = new TreeNode{a[mid], nullptr, nullptr};
+    if (lo < mid) {
+        root->left = buildTree(a, lo, mid - 1);
+    }
+    if (mid < hi) {
+        root->right = buildTree(a, mid + 1, hi);
+    }
+    return root;
+}
+\end{SaveVerbatim}
+
+\begin{SaveVerbatim}{hasPathSum}
+bool hasPathSum(TreeNode* root, int target) {
+    if (root == nullptr) {
+        return false;
+    }
+    if (root->left == nullptr && root->right == nullptr) {
+        return target == root->data;
+    }
+
+    int remaining = target - root->data;
+    return hasPathSum(root->left, remaining) ||
+           hasPathSum(root->right, remaining);
+}
+\end{SaveVerbatim}
+
+\begin{SaveVerbatim}{levelOrderTraversal}
+#include <iostream>
+#include <queue>
+
+using namespace std;
+
+void levelOrderTraversal(TreeNode* root) {
+    if (root == nullptr) {
+        return;
+    }
+
+    queue<TreeNode*> pending;
+    pending.push(root);
+
+    while (!pending.empty()) {
+        int levelSize = static_cast<int>(pending.size());
+        for (int i = 0; i < levelSize; ++i) {
+            TreeNode* node = pending.front();
+            pending.pop();
+
+            if (i > 0) {
+                cout << ' ';
+            }
+            cout << node->data;
+
+            if (node->left != nullptr) {
+                pending.push(node->left);
+            }
+            if (node->right != nullptr) {
+                pending.push(node->right);
+            }
+        }
+        cout << '\n';
+    }
+}
+\end{SaveVerbatim}
+
+\begin{SaveVerbatim}{numEntries}
+int numEntries(TrieNode* root) {
+    if (root == nullptr) {
+        return 0;
+    }
+    int count = root->marked ? 1 : 0;
+    for (TrieNode* child : root->children) {
+        if (child != nullptr)
+            count += numEntries(child);
+    }
+    return count;
+}
+\end{SaveVerbatim}
+
+\newcommand{\reviewedition}{Answer edition}
+\newcommand{\reviewbreak}{}
+\AtBeginDocument{\raggedbottom\setlength{\parskip}{3pt}}
+\definecolor{answerwash}{HTML}{E2F0ED}
+\newcommand{\answerheading}[1]{%
+  \par\Needspace{4\baselineskip}\addvspace{7pt}%
+  {\sffamily\bfseries\color{accent}#1}\par\nobreak}
+\newcommand{\result}[1]{%
+  {\setlength{\fboxsep}{2pt}\colorbox{answerwash}{%
+    \strut\bfseries\color{accent}#1}}}
+\newcommand{\dpfield}[1]{\textbf{#1.}}
+\newcommand{\answercode}[1]{%
+  \UseVerbatim[fontsize=\small,baselinestretch=0.9,xleftmargin=1em]{#1}}
+\newcommand{\handwritten}[2]{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}
+    \centering #1\par\smallskip
+    {\small\sffamily #2\par}
+  \end{minipage}\par}
+\newcommand{\reviewanswer}[1]{%
+  \answerheading{Solution #1}%
+  \csname reviewsolution#1\endcsname}
+
+\expandafter\def\csname reviewsolution1\endcsname{%
+\begin{multicols}{2}
+\begin{enumerate}[itemsep=2pt]
+\item \result{$O(n\log n)$} Merge $\log n$ levels.
+\item \result{$O(n\log n)$} Build the heap, then extract $n$ times at cost at most $O(\log n)$ each.
+\item \result{$O(n^2)$} Repeated splits of sizes $0$ and $n-1$ yield a sum of linear partition costs.
+\item \result{$\Omega(n\log n)$} The comparison decision tree has at least $n!$ leaves, so its height is at least $\log_2(n!)$.
+\item \result{$O(\log n)$} An AVL search and its updates follow a path of logarithmic height.
+\item \result{$O(n)$} A BST can be a chain.
+\item \result{$O(\log n)$} Each comparison cuts the remaining interval about in half.
+\item \result{$O(\log n)$} The new key can move from a leaf to the root.
+\item \result{$O(\log n)$} The replacement root can move down to a leaf.
+\item \result{$O(|V|+|E|)$} Each vertex is processed at most once and each adjacency list is scanned at most once.
+\item \result{$O((|V|+|E|)\log |V|)$} At most $|V|$ extracts and $|E|$ decrease-key operations, each logarithmic.
+\item \result{$O(|E|+|V|\log |V|)$} Decrease-key costs $O(1)$ amortized and extract-min costs $O(\log |V|)$ amortized.
+\item \result{$O(|V||E|+|V|)$} Initialize $|V|$ distances and scan the edges up to $|V|$ times. This simplifies to $O(|V||E|)$ when $|E|\ge 1$.
+\item \result{$O(|V|^3)$} Try every intermediate vertex for every ordered vertex pair.
+\item \result{$O(|V||E|^2)$} There are $O(|V||E|)$ augmentations using shortest residual paths, with $O(|E|)$ work each on the edges and their endpoints.
+\end{enumerate}
+\end{multicols}
+\newpage
+}
+
+\expandafter\def\csname reviewsolution2\endcsname{%
+\result{True statements: (a), (c), (f), (g), (i), and (j).}
+
+Far enough to the right on the graph, $O$ means a constant multiple of the comparison curve stays above the original curve. For $\Omega$, a positive constant multiple stays below. For $\Theta$, both bounds hold. At $n=2^m$, the log curves grow like $m$ and $m^2$, while $\sqrt n$ and $n$ grow exponentially in $m$. Between successive powers of two the monotone curves stay between their endpoint values, so either power of $n$ eventually exceeds every fixed multiple of either log curve.
+\begin{multicols}{2}
+\begin{enumerate}
+\item \result{True} The line $n$ gives an upper bound for $\log n$.
+\item \result{False} Every fixed multiple of $\log n$ eventually falls below $n$.
+\item \result{True} The line $n$ also bounds $(\log n)^2$ from above.
+\item \result{False} Every fixed multiple of $(\log n)^2$ eventually falls below $n$.
+\item \result{False} Every positive multiple of $n$ eventually rises above $\log n$.
+\item \result{True} The curve $\log n$ gives a lower bound for $n$.
+\item \result{True} For $n\ge 1$, the polynomial is at most $25n^3\le 25n^5$.
+\item \result{False} Every positive multiple of $n^5$ eventually exceeds $25n^3$, an upper bound for the polynomial.
+\item \result{True} The polynomial is at least $5n^3\ge 5n$ for $n\ge 1$.
+\item \result{True} In $\log(n!)=\sum_{i=1}^n\log i$, each term is at most $\log n$. For $n\ge 4$, at least $n/2$ terms are at least $\log(n/2)\ge \tfrac12\log n$. The sum lies between $\tfrac14n\log n$ and $n\log n$.
+\item \result{False} Every fixed multiple of $\log n$ eventually falls below $\sqrt n$.
+\item \result{False} For $n\ge 4$, $n!\ge 6\cdot 4^{n-3}$ since every factor from $4$ onward is at least $4$. This lower bound eventually exceeds every fixed multiple of $2^n$.
+\end{enumerate}
+\end{multicols}
+\newpage
+}
+
+\expandafter\def\csname reviewsolution3\endcsname{%
+\begin{enumerate}
+\item The input decreases by $2$, so use the number of levels:
+\[
+T(n)=T(n-2)+cn,\qquad \text{levels}\approx\frac n2.
+\]
+At most $n/2$ levels do at most $n$ work each. At least about $n/4$ levels do at least $n/2$ work each:
+\[
+\text{Lower bound: }\Omega\!\left(\frac n4\cdot\frac n2\right),\quad \text{upper bound: }O\!\left(\frac n2\cdot n\right)
+\qquad\Longrightarrow\qquad \result{$\Theta(n^2)$}.
+\]
+The fractional-size Master Theorem does not apply to $T(n-2)$.
+\item
+\[
+\begin{aligned}
+T(n)&=8T(n/2)+cn^2,\\
+a_1&=8,\quad b_1=\tfrac12,\quad \alpha=2,\quad \beta=0,\\
+8(\tfrac12)^r&=1\quad\Longrightarrow\quad r=3.
+\end{aligned}
+\]
+Since $r=3>\alpha=2$, the Master Theorem gives \result{$\Theta(n^3)$}.
+\item
+\[
+\begin{gathered}
+T(n)=T(n/5)+T(n/10)+cn,\\
+a_1=a_2=1,\quad b_1=\tfrac15,\quad b_2=\tfrac1{10},\quad \alpha=1,\quad \beta=0,\\
+(\tfrac15)^r+(\tfrac1{10})^r=1.
+\end{gathered}
+\]
+At $\alpha=1$, $(\tfrac15)^1+(\tfrac1{10})^1=\tfrac3{10}<1$, so $r<\alpha$. The Master Theorem gives \result{$\Theta(n)$}.
+\item The three loops do at most
+\[
+n\cdot n^2\cdot n^4=n^7\quad\text{iterations}.
+\]
+For the last half of the $i$ values and the last half of their $j$ values, the loops do $\Omega(n)$, $\Omega(n^2)$, and $\Omega(n^4)$ iterations, respectively. Thus \result{$\Theta(n^7)$}.
+\item The inserted keys are increasing:
+\[
+\begin{aligned}
+\text{Heap insertions:}&\quad n\cdot\Theta(1)=\Theta(n),\\
+\text{AVL insertions:}&\quad \Theta(n\log n),\\
+\text{Heap extractions:}&\quad n\cdot O(\log n)=O(n\log n).
+\end{aligned}
+\]
+The AVL insertions take $\Theta(\log n)$ each for the last half of the insertions, so the total is \result{$\Theta(n\log n)$}.
+\end{enumerate}
+\newpage
+}
+
+\expandafter\def\csname reviewsolution4\endcsname{%
+\begin{enumerate}
+\item \result{D. None of the above.} On a three-vertex path, the middle vertex is at distance $1$ from both endpoints, which are distance $2$ apart. The graph is already a tree, so this refutes all three procedures with the middle as their source. Run BFS from every vertex and take the maximum over all distances.
+\item \result{A. Divide and conquer.} Split the points by $x$-coordinate, solve the halves, then check the narrow strip near the split for a closer pair. Maintaining the strip in $y$-order yields a linear combine step and $O(n\log n)$ total time.
+\item \result{D. A linear scan.} At each element $a_i$, update the best sum ending here, with an empty suffix permitted, by $s\gets\max(0,s+a_i)$. Save the largest $s$ seen, starting both values at $0$. Every item takes constant time.
+\item \result{$d_{\text{Dijkstra}}(t)=1$ and $d(t)=0$.}
+\par\noindent\begin{minipage}[c]{0.30\linewidth}
+\centering
+\begin{tikzpicture}[
+  vertex/.style={circle,draw=accent,fill=answerwash,minimum size=7mm,inner sep=0pt},
+  every edge/.style={draw=accent,thick,->,>=stealth}
+]
+  \node[vertex] (s) at (0,0) {$s$};
+  \node[vertex] (t) at (4,0) {$t$};
+  \node[vertex] (u) at (2,1.3) {$u$};
+  \path (s) edge node[below] {$1$} (t)
+        (s) edge node[above left] {$2$} (u)
+        (u) edge node[above right] {$-2$} (t);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.66\linewidth}
+Extract $s$ at $0$, setting tentative distances $d(t)=1$ and $d(u)=2$. Dijkstra then extracts and finalizes $t$ at $1$. The shortest path is $s\to u\to t$, with cost $2+(-2)=0$. The graph has no cycles.
+\end{minipage}
+\end{enumerate}
+\newpage
+}
+
+\expandafter\def\csname reviewsolution5\endcsname{%
+\begin{enumerate}
+\item \textbf{Final AVL tree.} Inserting $9$ triggers a left rotation at $4$. Inserting $3$ triggers a right-left rotation at $2$. Inserting $6$ triggers a right-left rotation at $5$. Inserting $7$ needs no rotation.\par
+{\centering
+\begin{tikzpicture}[
+  level distance=8mm,
+  level 1/.style={sibling distance=34mm},
+  level 2/.style={sibling distance=17mm},
+  level 3/.style={sibling distance=9mm},
+  every node/.style={circle,draw=accent,fill=answerwash,inner sep=2pt,minimum size=5mm},
+  edge from parent/.style={draw=accent}
+]
+\node {4}
+  child { node {2}
+    child { node {1} }
+    child { node {3} }
+  }
+  child { node {6}
+    child { node {5} }
+    child { node {9}
+      child { node {7} }
+      child[missing]
+    }
+  };
+\end{tikzpicture}
+\par}
+\item \textbf{Min-heap.} Each extract moves the last key to the root and sifts it down by swapping with the smaller child.\par
+{\centering
+\begin{tabular}{ll}
+\toprule
+Operation & Level-order array \\
+\midrule
+After all insertions & \result{$[1,2,3,5,9,4,6,7]$} \\
+Extract $1$ & \result{$[2,5,3,7,9,4,6]$} \\
+Extract $2$ & \result{$[3,5,4,7,9,6]$} \\
+Extract $3$ & \result{$[4,5,6,7,9]$} \\
+\bottomrule
+\end{tabular}
+\par}
+\item \textbf{Hash table.} The home buckets in insertion order are $1,3,3,9,4,9,9$. Append each key to its bucket's chain.\par
+{\centering
+\begin{tabular}{rl}
+\toprule
+Bucket & Chain in insertion order \\
+\midrule
+0 & Empty \\
+1 & $4371$ \\
+2 & Empty \\
+3 & $1323\to6173$ \\
+4 & $4344$ \\
+5 & Empty \\
+6 & Empty \\
+7 & Empty \\
+8 & Empty \\
+9 & $4199\to9679\to1989$ \\
+\bottomrule
+\end{tabular}
+\par}
+\end{enumerate}
+\newpage
+}
+
+\expandafter\def\csname reviewsolution6\endcsname{%
+\answerheading{(a) Delete a list node}
+Save the node address and successor before updating either reference. This also works when the caller passes \texttt{prev->next} as \texttt{current}. Time and auxiliary space are \result{$O(1)$}.
+\answercode{eraseNext}
+
+\newpage
+\answerheading{Solution 6 continued}
+\answerheading{(b) Build a balanced BST}
+Choose a midpoint as the root so that smaller keys go to the left and larger keys to the right. Each recursive interval contains at most half its parent's keys, so the height is \result{$O(\log n)$}. Creating one node per key takes $O(n)$ time and $O(\log n)$ auxiliary stack space for $n\ge 2$.
+\answercode{buildTree}
+
+\answerheading{(c) Root-to-leaf path sum}
+At each internal node, subtract its value from the required sum and pass that remainder to its children. A path succeeds when the final leaf equals the remaining sum. The worst case is \result{$O(n)$ time} with $O(h+1)$ stack space for height $h$.
+\answercode{hasPathSum}
+
+\newpage
+\answerheading{Solution 6 continued}
+\answerheading{(d) Level-order traversal}
+At each loop start, the queue contains the next level's nodes in left-to-right order. Process its initial size and enqueue children left first, producing the same invariant for the following level. Each node is enqueued and dequeued once, for \result{$\Theta(n)$ time} on a nonempty tree. The queue uses $O(w)$ space for maximum level width $w$.
+\answercode{levelOrderTraversal}
+
+\answerheading{(e) Count trie entries}
+Each call adds one for its current node if marked, then counts each child's subtree. This includes a marked root. For $N$ existing nodes, time is \result{$O(256N)=O(N)$} for a nonempty trie and stack space is $O(h+1)$ for height $h$. The total is assumed to fit in the required \texttt{int} return type.
+\answercode{numEntries}
+\newpage
+}
+
+\expandafter\def\csname reviewsolution7\endcsname{%
+\dpfield{State} $K[i,c]$ is the largest value obtainable using only the first $i$ items, with total weight at most $c$. Use $0\le i\le n$ and $0\le c\le W$.
+
+\dpfield{Base cases} $K[0,c]=0$ for every $c$. Also $K[i,0]=0$ because all weights are positive.
+
+\dpfield{Recurrence} For $i\ge 1$ and $c\ge 1$,
+\[
+K[i,c]=
+\begin{cases}
+K[i-1,c],& c<w_i,\\
+\max\bigl(K[i-1,c],\ v_i+K[i-1,c-w_i]\bigr),& c\ge w_i.
+\end{cases}
+\]
+If item $i$ is too heavy, the only option is to skip it. Otherwise an optimum either skips it or takes it and uses the remaining capacity with earlier items. Both choices refer to row $i-1$, so they use item $i$ at most once.
+
+\dpfield{Evaluation order} Fill row $0$, then rows $1$ through $n$. Within each row, initialize column $0$ and then fill capacities $1$ through $W$.
+
+\dpfield{Result and cost} Return \result{$K[n,W]$}. Each of the $(n+1)(W+1)$ entries takes constant work, so time and auxiliary space are $O(nW)$ for positive $n,W$. Return $0$ immediately if $n=0$ or $W=0$. Keeping two rows reduces auxiliary space to $O(W+1)$.
+
+\answerheading{Worked example}
+The inventory holds $W=5$ pounds. Each row adds one item to the set of available loot. The entries give the best total value in gold for each capacity $c$.
+
+{\centering
+\begin{tabular}{@{}cl@{\qquad}*{6}{c}@{}}
+\toprule
+$i$ & Item added $(w_i,v_i)$ & \multicolumn{6}{c}{Capacity $c$ in pounds} \\
+\cmidrule(l){3-8}
+ & & 0 & 1 & 2 & 3 & 4 & 5 \\
+\midrule
+0 & None & 0 & 0 & 0 & 0 & 0 & 0 \\
+1 & $(2,3)$ & 0 & 0 & 3 & 3 & 3 & 3 \\
+2 & $(3,4)$ & 0 & \result{0} & 3 & 4 & 4 & \result{7} \\
+3 & $(4,6)$ & 0 & 0 & 3 & 4 & 6 & \result{7} \\
+\bottomrule
+\end{tabular}\par}
+
+At capacity $5$, skipping item $3$ keeps $K[2,5]=7$. Taking it earns $6+K[2,1]=6$. Thus $K[3,5]=\max(7,6)=7$. Items $1$ and $2$ weigh $2+3=5$ pounds and earn $3+4=7$ gold.
+\newpage
+}
+
+\expandafter\def\csname reviewsolution8\endcsname{%
+\dpfield{State} If $|C|\ne n+m$, return false. For $0\le i\le n$, $0\le j\le m$, let $Z[i,j]$ mean that the first $i$ characters of $A$ and the first $j$ of $B$ can interleave to form the first $i+j$ characters of $C$.
+
+\dpfield{Base case} $Z[0,0]=\text{true}$. The first row can consume characters only from $B$, and the first column only from $A$.
+
+\dpfield{Recurrence} Use zero-based character indices. For $i+j>0$,
+\[
+\begin{aligned}
+Z[i,j]={}&\bigl(i>0\text{ and }Z[i-1,j]\text{ and }A[i-1]=C[i+j-1]\bigr)\\
+ &\text{or }\bigl(j>0\text{ and }Z[i,j-1]\text{ and }B[j-1]=C[i+j-1]\bigr).
+\end{aligned}
+\]
+Test $i>0$ or $j>0$ before accessing that term's entries. A valid interleaving ends with either the last character of the $A$ prefix or the last character of the $B$ prefix. Matching the last character and having a valid preceding interleaving suffice.
+
+\dpfield{Evaluation order} Fill rows in increasing $i$ and each row in increasing $j$. The previous row and previous entry in the current row are ready when needed.
+
+\dpfield{Result and cost} Return $Z[n,m]$. Time and full-table auxiliary space are $O((n+1)(m+1))$. Keeping two rows uses $O(m+1)$ auxiliary space.
+
+\answerheading{Worked example}
+Each cell says whether the two labeled prefixes can form the first $i+j$ characters of \texttt{tcarete}. An empty prefix is $\epsilon$. Follow the shaded cells from $(0,0)$ to $(3,4)$, moving down to consume from $A$ or right to consume from $B$.
+
+{\centering
+\begin{tabular}{@{}ll@{\qquad}ccccc@{}}
+\toprule
+ & & \multicolumn{5}{c}{Prefix of $B$} \\
+\cmidrule(l){3-7}
+$i$ & Prefix of $A$ & $0:\epsilon$ & $1$: \texttt{t} & $2$: \texttt{tr} & $3$: \texttt{tre} & $4$: \texttt{tree} \\
+\midrule
+0 & $\epsilon$ & \result{T} & \result{T} & F & F & F \\
+1 & \texttt{c} & F & \result{T} & F & F & F \\
+2 & \texttt{ca} & F & \result{T} & \result{T} & \result{T} & F \\
+3 & \texttt{cat} & F & F & F & \result{T} & \result{T} \\
+\bottomrule
+\end{tabular}\par}
+
+For example, $Z[3,3]$ is true because $Z[2,3]$ is true and taking \texttt{t} from $A$ matches character $6$ of $C$. Then take the final \texttt{e} from $B$ to get \result{$Z[3,4]=\text{true}$}. The shaded path assigns the characters of \texttt{tcarete} to $B,A,A,B,B,A,B$ in order.
+\newpage
+}
+
+\expandafter\def\csname reviewsolution9\endcsname{%
+\dpfield{State} Let $H[r,c]$ be the elevation in row $r$, column $c$. Define $D[r,c]$ as the minimum cost to end at $(r,c)$ starting anywhere in column $1$.
+
+\dpfield{Base cases} $D[r,1]=0$ for $1\le r\le n$ since starting at that cell uses no step.
+
+\dpfield{Recurrence} For $2\le c\le m$,
+\[
+D[r,c]=
+\min_{\substack{1\le s\le n\\ |s-r|\le 1}}
+\bigl(D[s,c-1]+|H[r,c]-H[s,c-1]|\bigr).
+\]
+Every path into $(r,c)$ makes its last move from one of these at most three predecessor cells. For each predecessor, an optimal path to it plus the cost of the final step gives the cheapest path with that predecessor.
+
+\dpfield{Evaluation order} Fill columns $1,2,\ldots,m$, computing all $n$ entries of each column before moving to the next.
+
+\dpfield{Result and cost} Return \result{$\min_{1\le r\le n}D[r,m]$}, since the endpoint may be in any row. With one column, the answer is $0$. Runtime is $O(nm)$ and full-table auxiliary space is $O(nm)$. Keeping the previous and current cost columns uses $O(n)$ auxiliary space.
+
+\answerheading{Worked example}
+The left grid gives elevations. The right grid gives the minimum costs to reach those same cells. Shading marks a cheapest path through both grids.
+
+{\centering
+\begin{tabular}{@{}c*{4}{c}@{}}
+\toprule
+\multicolumn{5}{@{}c@{}}{Elevations $H[r,c]$} \\
+\midrule
+$r\backslash c$ & 1 & 2 & 3 & 4 \\
+\midrule
+1 & \result{5} & 9 & 8 & \result{6} \\
+2 & 3 & \result{6} & \result{7} & 10 \\
+3 & 10 & 4 & 3 & 5 \\
+\bottomrule
+\end{tabular}\qquad
+\begin{tabular}{@{}c*{4}{c}@{}}
+\toprule
+\multicolumn{5}{@{}c@{}}{Minimum costs $D[r,c]$} \\
+\midrule
+$r\backslash c$ & 1 & 2 & 3 & 4 \\
+\midrule
+1 & \result{0} & 4 & 3 & \result{3} \\
+2 & 0 & \result{1} & \result{2} & 5 \\
+3 & 0 & 1 & 2 & 4 \\
+\bottomrule
+\end{tabular}\par}
+
+To reach $(2,3)$ at elevation $7$, try all three predecessor rows of column $2$.
+\[
+D[2,3]=\min\bigl(4+|7-9|,\ 1+|7-6|,\ 1+|7-4|\bigr)=\min(6,2,4)=2.
+\]
+The last column gives \result{$\min(3,5,4)=3$}. The shaded path visits elevations $5,6,7,6$, with step costs $1,1,1$.
+\newpage
+}
+
+\expandafter\def\csname reviewsolution10\endcsname{%
+\begin{enumerate}
+\item \result{Take the largest coin that fits.} Take as many quarters as possible, then dimes, then nickels, and finally pennies. In any optimal selection:
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=3pt,parsep=0pt]
+\item Five pennies can be replaced by one nickel, so there are at most four pennies.
+\item Two nickels can be replaced by one dime, so there is at most one nickel.
+\item Three dimes can be replaced by a quarter and a nickel, so there are at most two dimes.
+\item Two dimes and a nickel can be replaced by one quarter, so these coins cannot occur together.
+\end{itemize}
+The value in coins below a quarter is therefore at most $24$ cents. Thus an optimum must take $\lfloor n/25\rfloor$ quarters. In the remainder, coins below a dime total at most $9$ cents, fixing the greedy dime count. Coins below a nickel total at most $4$ cents, fixing the greedy nickel count and the penny remainder.
+
+For $67$ cents, the arrows show which coins greedy takes as the amount remaining drops to zero.
+\[
+67 \xrightarrow{2\times 25} 17 \xrightarrow{10} 7 \xrightarrow{5} 2 \xrightarrow{2\times 1} 0.
+\]
+\item \result{Denominations $\{1,3,4\}$, amount $6$.} Greedy takes $4+1+1$ (three coins). The optimum takes $3+3$ (two coins), since every coin is worth less than $6$.
+\item \dpfield{State} $M[x]$ is the minimum number of coins that make exactly $x$ cents, for $0\le x\le n$. Let $\mathcal D$ be the set of available denominations.
+
+\dpfield{Base case} $M[0]=0$.
+
+\dpfield{Recurrence} For $x\ge 1$,
+\[
+M[x]=1+\min_{\substack{d\in\mathcal D\\d\le x}} M[x-d].
+\]
+A choice of coin $d$ leaves $x-d$ to be made optimally. Every solution contains at least one coin, so a minimum over all possible final coins is sufficient. The 1-cent coin guarantees the minimum exists.
+
+\dpfield{Evaluation order} Fill $x=1,2,\ldots,n$. Record a denomination $L[x]$ attaining each minimum.
+
+\dpfield{Result and cost} The count is \result{$M[n]$}. Starting at $x=n$, output $L[x]$ and replace $x$ by $x-L[x]$ until $x=0$. The table takes $O(nk)$ time and $O(n+1)$ auxiliary space, plus space for any separately stored output. Reconstruction takes $O(M[n])$ time. At $n=0$, the count is $0$ and the selection is empty.
+
+\dpfield{Worked example} Use $\{1,3,4\}$ from (b). The count at $6$ is $M[6]=1+\min(M[5],M[3],M[2])=2$. Record $L[6]=3$ since $M[3]$ gives the minimum.
+
+{\centering
+\begin{tabular}{@{}l@{\qquad}ccccccc@{}}
+\toprule
+Amount $x$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 \\
+\midrule
+Minimum coins $M[x]$ & 0 & 1 & 2 & 1 & 1 & 2 & \result{2} \\
+Chosen coin $L[x]$ & --- & 1 & 1 & \result{3} & 4 & 4 & \result{3} \\
+\bottomrule
+\end{tabular}\par}
+
+Read the shaded choices to recover the coins. Take $L[6]=3$, leaving $3$, then take $L[3]=3$, leaving $0$.
+\end{enumerate}
+\newpage
+}
+
+\expandafter\def\csname reviewsolution11\endcsname{%
+\dpfield{State} $S[i,t]$ is true if some subset of the first $i$ presents weighs exactly $t$, for $0\le i\le n$ and $0\le t\le k$.
+
+\dpfield{Base cases} $S[0,0]=\text{true}$ and $S[0,t]=\text{false}$ for $t>0$. Also $S[i,0]=\text{true}$ for every $i$ because the empty subset is always available.
+
+\dpfield{Recurrence} For $i\ge 1$ and $t\ge 1$,
+\[
+S[i,t]=S[i-1,t]\ \text{or}\ \bigl(t\ge w_i\text{ and }S[i-1,t-w_i]\bigr).
+\]
+The first term skips present $i$. The second term takes it if it fits and asks whether earlier presents weigh exactly the difference. Check $t\ge w_i$ before indexing the table.
+
+\dpfield{Evaluation order} Initialize row $0$ and column $0$, then fill rows $i=1,\ldots,n$, with each row reading only its predecessor.
+
+\dpfield{Result and cost} Return \result{$S[n,k]$}. For positive $n,k$, the table takes $O(nk)$ time and $O(nk)$ auxiliary space. Keeping two rows reduces auxiliary space to $O(k)$.
+
+\answerheading{Worked example}
+The presents weigh $2$, $4$, and $3$, with capacity $k=5$. Each row adds the next present to the available choices. A T means the exact weight $t$ can be made.
+
+{\centering
+\begin{tabular}{@{}cl@{\qquad}*{6}{c}@{}}
+\toprule
+$i$ & Weight $w_i$ added & \multicolumn{6}{c}{Target weight $t$} \\
+\cmidrule(l){3-8}
+ & & 0 & 1 & 2 & 3 & 4 & 5 \\
+\midrule
+0 & None & T & F & F & F & F & F \\
+1 & 2 & T & F & T & F & F & F \\
+2 & 4 & T & F & \result{T} & F & T & \result{F} \\
+3 & 3 & T & F & T & T & T & \result{T} \\
+\bottomrule
+\end{tabular}\par}
+
+At target $5$, skipping present $3$ gives $S[2,5]=\text{false}$. Taking it leaves $5-3=2$, and $S[2,2]=\text{true}$. Therefore \result{$S[3,5]=\text{true}$}, using the two presents of weights $2$ and $3$.
+\newpage
+}
+
+\expandafter\def\csname reviewsolution12\endcsname{%
+\dpfield{Membership in NP} For $q\in\{4,100\}$, the certificate assigns a color from $1$ to $q$ to each vertex. Check all color labels and verify that the endpoints of every edge have different colors. This takes $O(|V|+|E|)$ time.
+
+\dpfield{(a) Reduce 3-Color to 4-Color}
+Keep $G$ and add one new vertex $x$ adjacent to every vertex of $G$, forming $G'$. The example shows the construction on a triangle.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[
+  x=1cm,y=1cm,
+  vertex/.style={circle,draw=accent,thick,minimum size=8mm,inner sep=0pt,font=\sffamily\small},
+  original edge/.style={draw=ink,thick},
+  new edge/.style={draw=violet!70!black,thick,dashed}
+]
+  \node[vertex,fill=blue!12] (a) at (0,2.13) {$a_1$};
+  \node[vertex,fill=orange!23] (b) at (-1.32,0) {$b_2$};
+  \node[vertex,fill=green!20] (c) at (1.32,0) {$c_3$};
+  \draw[original edge] (a)--(b) (b)--(c) (c)--(a);
+  \node[font=\sffamily\small] at (0,-0.71) {Original graph $G$};
+
+  \draw[->,draw=accent,thick] (1.7,1.01)--node[above,font=\sffamily\small] {add $x$} (4.1,1.01);
+
+  \begin{scope}[xshift=5.8cm]
+    \node[vertex,fill=blue!12] (a') at (0,2.13) {$a_1$};
+    \node[vertex,fill=orange!23] (b') at (-1.32,0) {$b_2$};
+    \node[vertex,fill=green!20] (c') at (1.32,0) {$c_3$};
+    \node[vertex,draw=violet!70!black,fill=violet!19] (x) at (0,0.72) {$x_4$};
+    \draw[original edge] (a')--(b') (b')--(c') (c')--(a');
+    \draw[new edge] (x)--(a') (x)--(b') (x)--(c');
+    \node[font=\sffamily\small] at (0,-0.71) {Constructed graph $G'$};
+  \end{scope}
+\end{tikzpicture}\par\smallskip
+{\small Subscripts give the colors. Dashed edges connect $x$ to every old vertex.}
+\end{minipage}
+\end{center}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt,parsep=0pt]
+\item If $G$ is 3-colorable, keep its coloring and give $x$ a fresh fourth color. This is a proper 4-coloring of $G'$.
+\item If $G'$ is 4-colorable, every original vertex must avoid the color of $x$. Restrict the coloring to $G$ to obtain a proper coloring using at most three colors.
+\end{itemize}
+The construction copies $G$ and adds one vertex and $|V|$ edges. It takes polynomial time and preserves yes and no instances, so \textsc{4-Color} is NP-hard. With membership in NP, \result{4-Color is NP-complete}.
+
+\dpfield{(b) Reduce 3-Color to 100-Color}
+Add $97$ vertices, make them pairwise adjacent, and connect each one to every old vertex.
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt,parsep=0pt]
+\item If $G$ is 3-colorable, extend its coloring by giving the $97$ new vertices $97$ distinct fresh colors. This uses at most $100$ colors.
+\item If the new graph is 100-colorable, the clique of $97$ new vertices uses $97$ distinct colors. Since every old vertex is adjacent to the entire clique, at most three colors remain for $G$.
+\end{itemize}
+The construction adds $97$ vertices and $97|V|+\binom{97}{2}$ edges, so it runs in polynomial time. This proves NP-hardness and, with membership in NP, \result{100-Color is NP-complete}.
+}
+
+\input{student.tex}

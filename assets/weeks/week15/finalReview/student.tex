@@ -1,0 +1,283 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.77in,headheight=15pt,headsep=14pt,footskip=23pt]{geometry}
+\usepackage{amsmath,microtype,xcolor,enumitem,multicol,fancyhdr}
+\definecolor{ink}{HTML}{192831}
+\definecolor{accent}{HTML}{154E58}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\columnsep}{24pt}
+\setlist[enumerate]{leftmargin=*,itemsep=3pt,topsep=3pt,parsep=0pt}
+\setlist[enumerate,1]{label=\textbf{(\alph*)}}
+\setlist[enumerate,2]{label=\Alph*.,itemsep=1pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries CS 3333}
+\fancyhead[R]{\small\sffamily\reviewedition}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\providecommand{\reviewedition}{Student edition}
+\providecommand{\reviewanswer}[1]{}
+\providecommand{\reviewbreak}{\newpage}
+\newcommand{\topic}[1]{%
+  \par\addvspace{7pt}%
+  {\Large\sffamily\bfseries\color{accent}#1}\par\nobreak\vspace{1pt}}
+\newcommand{\question}[2]{%
+  \par\addvspace{9pt}%
+  {\large\sffamily\bfseries #1\quad #2}\par\nobreak}
+
+\begin{document}
+{\huge\sffamily\bfseries Final Exam Practice Review}\par
+\vspace{3pt}
+Use scratch paper for your work. Assume primitive operations take constant time.
+
+\topic{Asymptotics and runtimes}
+\question{1}{Standard bounds}
+Give worst-case $O$ bounds unless indicated. For graph runtimes, use $|V|$ and $|E|$ as needed. Assume adjacency lists for BFS and Dijkstra, and decrease-key for Dijkstra.
+
+\begin{multicols}{2}
+\begin{enumerate}
+\item Merge sort on $n$ keys
+\item Heapsort on $n$ keys
+\item Quicksort on $n$ keys
+\item Comparison sorting $n$ distinct keys ($\Omega$ lower bound)
+\item Insertion into an AVL tree with $n$ nodes
+\item Insertion into an unbalanced BST with $n$ nodes
+\item Binary search in a sorted array of $n$ keys
+\item Insertion into a binary min-heap of size $n$
+\item Extract-min from a binary min-heap of size $n$
+\item Breadth-first search (BFS)
+\item Dijkstra with a binary min-heap
+\item Dijkstra with a Fibonacci heap (amortized)
+\item Bellman--Ford
+\item Floyd--Warshall
+\item Edmonds--Karp
+\end{enumerate}
+\end{multicols}
+\reviewanswer{1}
+
+\question{2}{Asymptotic comparisons}
+Circle all statements that are true. Assume a fixed logarithm base greater than 1.
+\begin{multicols}{2}
+\begin{enumerate}
+\item $\log n=O(n)$
+\item $n=O(\log n)$
+\item $(\log n)^2=O(n)$
+\item $n=O((\log n)^2)$
+\item $\log n=\Omega(n)$
+\item $n=\Omega(\log n)$
+\item $5n^3+7n+13=O(n^5)$
+\item $5n^3+7n+13=\Omega(n^5)$
+\item $5n^3+7n+13=\Omega(n)$
+\item $\log(n!)=\Theta(n\log n)$
+\item $n^{1/2}=O(\log n)$
+\item $2^n=\Omega(n!)$
+\end{enumerate}
+\end{multicols}
+\reviewanswer{2}
+\reviewbreak
+
+\question{3}{Analyze the work}
+Give a tight $\Theta$ runtime for each function. Write the recurrences in (a)--(c) and use the Master Theorem where it applies. Show your analysis for (d) and (e).
+
+Assume \verb|work()| takes constant time and integer arithmetic does not overflow. In (e), the binary min-heap and AVL tree start empty.
+
+\begin{multicols}{2}
+\raggedcolumns
+\small
+\textbf{(a)}
+\begin{verbatim}
+void A(int n) {
+    if (n < 10) {
+        work();
+    } else {
+        for (int i = 0; i < n; ++i)
+            work();
+        A(n - 2);
+    }
+}
+\end{verbatim}
+
+\textbf{(b)}
+\begin{verbatim}
+void B(int n) {
+    if (n < 10) {
+        work();
+    } else {
+        for (int i = 0; i < 8; ++i)
+            B(n / 2);
+        for (int i = 0; i < n * n; ++i)
+            work();
+    }
+}
+\end{verbatim}
+
+\textbf{(c)}
+\begin{verbatim}
+void C(int n) {
+    if (n < 10) {
+        work();
+    } else {
+        C(n / 5);
+        C(n / 10);
+        for (int i = 0; i < n; ++i)
+            work();
+    }
+}
+\end{verbatim}
+
+\columnbreak
+
+\textbf{(d)}
+\begin{verbatim}
+void D(int n) {
+    for (int i = 0; i < n; ++i)
+        for (int j = 0; j < i * i; ++j)
+            for (int k = 0; k < j * j; ++k)
+                work();
+}
+\end{verbatim}
+
+\textbf{(e)}
+\begin{verbatim}
+void E(int n) {
+    MinHeap H;
+    AVLTree T;
+    for (int i = 0; i < n; ++i) {
+        H.insert(i);
+        T.insert(i);
+    }
+    for (int i = 0; i < n; ++i)
+        H.extractMin();
+}
+\end{verbatim}
+\end{multicols}
+\reviewanswer{3}
+\reviewbreak
+
+\topic{Algorithm selection and graph concepts}
+\question{4}{Choose an algorithm or give a counterexample}
+Circle one answer in each of (a)--(c). Show your work for (d).
+\begin{enumerate}
+\item In a connected, undirected, unweighted graph, the diameter is the largest shortest-path distance between any two vertices. Which procedure always finds the diameter?
+  \begin{enumerate}
+  \item Give each edge weight 1. Run Dijkstra from any vertex and take the largest distance.
+  \item Build a minimum spanning tree with Prim's algorithm. Take the largest distance from any one root in the tree.
+  \item Build a minimum spanning tree with Kruskal's algorithm. Take the largest distance from any one root in the tree.
+  \item None of the above.
+  \end{enumerate}
+\item Given $n$ points in the plane, find the pair with the smallest Euclidean distance. What technique does the standard $O(n\log n)$ algorithm use?
+  \begin{enumerate}
+  \item Divide and conquer.
+  \item Greedy choice of the closest available points.
+  \item Dynamic programming.
+  \item None of the above.
+  \end{enumerate}
+\item Given $n$ integers, find the largest sum of a contiguous subarray. The empty subarray has sum 0. Which algorithm achieves the best runtime?
+  \begin{enumerate}
+  \item A three-loop algorithm with $O(n^3)$ time.
+  \item A two-loop algorithm with $O(n^2)$ time.
+  \item A divide-and-conquer algorithm with $O(n\log n)$ time.
+  \item A linear scan with $O(n)$ time.
+  \end{enumerate}
+\item Give a weighted, directed graph with a negative edge and no negative-weight cycle where Dijkstra finds the wrong distance. Assume Dijkstra finalizes each distance when it extracts the vertex from the queue. Name the source and destination, trace the algorithm until it finalizes the destination, and give the actual shortest path and its cost.
+\end{enumerate}
+\reviewanswer{4}
+
+\topic{Data structure traces}
+\question{5}{AVL tree, min-heap, and hash table}
+\begin{enumerate}
+\item Insert $2,1,4,5,9,3,6,7$ in order into an empty AVL tree. Draw the final tree.
+\item Insert $2,1,4,5,9,3,6,7$ in order into an empty binary min-heap. Show the heap after all insertions and after each of three extract-min operations. Give each extracted value.
+\item Insert $4371,1323,6173,4199,4344,9679,1989$ in order into an empty size-10 hash table. Use $h(x)=x\bmod 10$ and chaining. Show each bucket's contents in insertion order.
+\end{enumerate}
+\reviewanswer{5}
+\reviewbreak
+
+\topic{C++ implementation}
+\question{6}{Lists, binary trees, and tries}
+You may use the C++ standard library. Let $n$ be the number of nodes in a binary tree.
+\begin{verbatim}
+class ListNode {
+public:
+    int data;
+    ListNode* next;
+};
+\end{verbatim}
+\begin{enumerate}[series=codingparts]
+\item Implement \verb|void eraseNext(ListNode* prev, ListNode*& current)|.
+  Assume both pointers are non-null, \verb|prev->next == current|, and the node at \texttt{current} was allocated with \texttt{new}. Unlink and delete that node. Set \texttt{current} to its successor or \texttt{nullptr}.
+\end{enumerate}
+
+\begin{verbatim}
+class TreeNode {
+public:
+    int data;
+    TreeNode* left;
+    TreeNode* right;
+};
+\end{verbatim}
+\begin{enumerate}[resume=codingparts]
+\item Implement \verb|TreeNode* buildTree(vector<int>& a, int lo, int hi)|.
+  Build a BST of height $O(\log n)$ from the sorted, distinct keys in \texttt{a[lo..hi]}, inclusive. Return its root or \texttt{nullptr} for an empty interval.
+\item Implement \verb|bool hasPathSum(TreeNode* root, int target)|.
+  Return whether a root-to-leaf path sums to \texttt{target}, including both endpoints. Values may be negative. Assume all intermediate arithmetic fits in an \texttt{int}.
+\item Implement \verb|void levelOrderTraversal(TreeNode* root)|.
+  Print the node values one level at a time, left to right. Assume each level's width fits in an \texttt{int}. Analyze the runtime.
+\end{enumerate}
+
+\begin{verbatim}
+class TrieNode {
+public:
+    bool marked;
+    TrieNode* children[256];
+};
+\end{verbatim}
+\begin{enumerate}[resume=codingparts]
+\item Implement \verb|int numEntries(TrieNode* root)|.
+  Count the stored strings. Each marked node counts once, including the root if marked. Absent children are \texttt{nullptr}.
+\end{enumerate}
+\reviewanswer{6}
+\reviewbreak
+
+\topic{Dynamic programming and greedy algorithms}
+For every dynamic program, give the state definition, base cases, recurrence, evaluation order, final result, runtime, and auxiliary space.
+
+\question{7}{Skyrim loot}
+You enter a bandits' lair in Skyrim and find $n$ pieces of loot. Item $i$ weighs $w_i$ pounds and is worth $v_i$ gold, both positive integers. Your inventory holds at most $W$ pounds, where $W$ is a positive integer. Design a dynamic program that returns the maximum total value of a subset of the loot that fits in your inventory. Give the complexity in terms of $n$ and $W$.
+\reviewanswer{7}
+
+\question{8}{String zipper}
+Given strings $A$ of length $n$, $B$ of length $m$, and $C$, can you form $C$ by mixing all the characters of $A$ and $B$ while keeping each string's characters in their original order? Design a dynamic program that answers yes or no in $O((n+1)(m+1))$ time, including empty strings. Apply it to $A=\texttt{cat}$, $B=\texttt{tree}$, and $C=\texttt{tcarete}$.
+\reviewanswer{8}
+
+\question{9}{Rocky Mountain elevation path}
+An $n\times m$ grid of positive integers gives the elevations in a Rocky Mountain park. Hike from any cell in column 1 to any cell in column $m$. Each step goes right to the next column in the same row or a neighboring row. Its cost is the absolute difference in elevation between the two cells. Design an $O(nm)$-time dynamic program to find the minimum total cost.
+\reviewanswer{9}
+
+\question{10}{Making optimal change}
+Make change for exactly $n$ cents using as few coins as possible. Each denomination is available in unlimited supply.
+\begin{enumerate}
+\item Give a greedy algorithm for quarters, dimes, nickels, and pennies. Prove it is optimal.
+\item Give a set of denominations including a penny and an amount for which the greedy algorithm fails. Show the greedy and optimal coin selections.
+\item Give an $O(nk)$-time dynamic program for $k$ distinct positive integer denominations including a penny. Explain how to recover an optimal coin selection.
+\end{enumerate}
+\reviewanswer{10}
+
+\question{11}{Pack Santa's sleigh}
+Santa has $n$ presents with positive integer weights $w_1,\ldots,w_n$. His sleigh has positive integer capacity $k$. Can Santa choose a subset of presents that weighs exactly $k$? Design an $O(nk)$-time dynamic program that answers yes or no.
+\reviewanswer{11}
+
+\topic{NP-completeness}
+\question{12}{Graph coloring}
+In a proper $k$-coloring, adjacent vertices in an undirected graph have different colors and at most $k$ colors are used. Assume $\textsc{3-Color}$ is NP-complete.
+\begin{enumerate}
+\item Prove $\textsc{4-Color}$ is NP-complete by reducing $\textsc{3-Color}$ to it.
+\item Prove $\textsc{100-Color}$ is NP-complete by reducing $\textsc{3-Color}$ to it.
+\end{enumerate}
+For each proof, show membership in NP and give a polynomial-time reduction. Prove both directions of correctness.
+\reviewanswer{12}
+
+\end{document}
